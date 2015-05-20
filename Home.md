@@ -1,1 +1,3 @@
-Welcome to the asta4js wiki!
+[[Startup]]
+
+[[Basic Usage]]
