@@ -1,3 +1,10 @@
+- [bootstrap](#bootstrap)
+- [snippet binding](#snippet-binding)
+- [binding meta](#binding-meta)
+- [simplified meta](#simplified-meta)
+- [attribute operation](#attribute-operation)
+- [simplified attribute operation meta](#simplified-attribute-operation-meta)
+
 ## bootstrap
 
 To start a Asta4js page, we need invoke the init method of a global object reference "Aj". Additionally, calling init at document ready is recommended.
@@ -136,4 +143,3 @@ $scope.snippet("body")
         checked: "#check-box@>[checked?]",
       });
 ```
-
