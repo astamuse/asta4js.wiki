@@ -1,3 +1,7 @@
+- [_form](#_form)
+- [_option and Aj.optionBind](#_option-and-ajoptionBind)
+- [Aj.form](#ajform)
+
 As being suggested in the starting sample, we can declare "\_register\_dom\_change" to register DOM change observing, which is the standard way to declare 2-way binding. 
 
 Since most cases of 2-way binding are to observe traditional html form elements, a "\_form" extension can be used to declare form element related binding and there is also a high level api "Aj.form()" to help developers to declare \_form binding easier.
