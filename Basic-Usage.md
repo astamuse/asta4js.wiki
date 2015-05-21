@@ -75,6 +75,26 @@ $scope.snippet("body")
 
 As the comments in the above, basically, we use "_selector" to declare the target DOM element and "_render" to implement the real rendering logic, if we want 2-way binding, "_register_dom_change" can be utilized to monitor the DOM value change, the returned function of "_register_dom_change" will be used to forcely assign current DOM's value to the corresponding model by framework.
 
+Notice that only the direct child properties of current scope can be bound directly. For the recursive properties under the binding target, recursive javascript object can be performed.
+
+```javascript
+$scope.snippet("body")
+      .bind($scope.data, {
+        user: {
+          name : {
+            _selector : "#name",
+          },
+          age : {
+            _selector : "#age"
+          }
+        },
+      });
+```
+
+In above example, the "_render" and "_register_dom_change" are absent. Absent "_render" cause the default implementation of "target.text(newValue)" to be invoked when bound target value is changed. If "_register_dom_change" is absent, observing value change of DOM element will not be performed. 
+
+
+
 ## simplified meta
 
 The raw format of binding meta allows developers to customize arbitrary rendering/binding logic, but it is exactly not convenient, thus the simplified declaration can be used for most common cases.
@@ -143,3 +163,21 @@ $scope.snippet("body")
         checked: "#check-box@>[checked?]",
       });
 ```
+
+## array binding
+
+List data can be bound to the DOM element simply. The raw format for array binding is as following:
+
+```javascript
+$scope.snippet("body")
+      .bind($scope.data.list, {
+        _duplicator: "li.row",
+        _item : {
+          name: "#name"
+        }
+      });
+```
+
+The "_duplicator" suggests which DOM node we should map our array's items to, which cause the target DOM node to be duplicated times as the array's length.
+
+The "_item" demonstrates the meta of how the array's single item should be bound as a common binding meta.
