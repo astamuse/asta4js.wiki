@@ -1,5 +1,5 @@
 - [_form](#_form)
-- [_option and Aj.optionBind](#_option-and-ajoptionBind)
+- [_option and Aj.optionBind](#_option-and-ajoptionbind)
 - [Aj.form](#ajform)
 
 As being suggested in the starting sample, we can declare "\_register\_dom\_change" to register DOM change observing, which is the standard way to declare 2-way binding. 
