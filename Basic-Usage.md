@@ -4,6 +4,8 @@
 - [simplified meta](#simplified-meta)
 - [attribute operation](#attribute-operation)
 - [simplified attribute operation meta](#simplified-attribute-operation-meta)
+- [value transforming](#value-transforming)
+- [watch](#watch)
 
 ## bootstrap
 
@@ -186,7 +188,7 @@ The "\_item" demonstrates the meta of how the array's single item should be boun
 
 By default, what is passed to "\_render" function is the original value of binding target, since in most cases we will use the default rendering implementation, we would want to have a chance to transform the rendering value, which can be performed by "\_tranform" extension.
 
-Futher more, we can do type conversion before call the passed change handler which is usually the default variable assignment implementation do framework when we use "_register_dom_change" to monitor DOM change, but since in most cases we will use the default "_register_dom_change" impelmentation of framework(see [[2 Way Binding]]),  "\_transform" can also be used to convert the value before being assigned to binding target model.
+Futher more, we can do type conversion before call the passed change handler which is usually the default variable assignment implementation by framework when we use "_register_dom_change" to monitor DOM change, but since in most cases we will use the default "_register_dom_change" impelmentation of framework(see [[2 Way Binding]]),  "\_transform" can also be used to convert the value before being assigned to binding target model.
 
 ```javascript
 $scope.snippet("body")
@@ -214,11 +216,46 @@ For 1-way binding cases, we do not need "setValue", so the "_transform" can be s
 ```javascript
 $scope.snippet("body")
       .bind($scope.data, {
-        value: {
-          _selector: "[name=input1]",
+        age: {
+          _selector: "#age",
           _transform: function(v){
-            return v + 1;
+            // we can become younger
+            return v - 10;
           }
         },
       });
 ```
+
+## watch
+
+In some situation, we would want to monitor multiple viarables to calculate a rendering value, which can be performed by "_watch" extension.
+
+```javascript
+$scope.snippet("body").bind($scope.data, {
+  year : Aj.form(),
+  month :Aj.form(),
+  day : Aj.form(),
+  "date-str": {
+    _selector: ".x-date-str",
+    _watch: {
+      _fields: ["year", "month", "day", "@:data2.babe"],
+      _cal: function(y, m, d, b){
+        return y + "-" + m + "-" + d + ":" + b;
+      }
+      //_store: true
+    }
+  }
+}).bind($scope.data2,{
+  babe: Aj.form()
+});
+```javascript
+
+The "\_watch" suggests that "date-str" is a virtual property under $scope.data.
+
+The "\_fields" tells which fields we want to watch. Item of simple string means the watch target path is from the same level or deeper level of the current place where the virtual property is declared. A string starting with "@:" means that the watch target path should be started from the scope root which is the $scope in the example.
+
+The "\_cal" defines a calculation function for how to calculate the rendering value of decalred virtual property.
+
+Further, the commented "\_store" suggests that the calculated value will be stored back as a real property of current model rather than a virtual property therefore we can access the value by $scope.data["date-str"] later. By default, "\_store" is as false, the value will not be stored.
+
+*For normal variable observing without rendering/binding, [[observe]] would be a better choice*
