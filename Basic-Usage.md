@@ -109,7 +109,7 @@ $scope.snippet("body")
       });
 ```
 
-Rather than a plain object, an array can be used to bind certain data in multiple ways. Aj.form() is a convenient api to help us declare 2-way binding for html form elements. Aslo a plain string causes the target value to be bound to the inner text of target element by treating the string as a css selector, of course, in 1-way, from model to DOM.
+Rather than a plain object, an array can be used to bind certain data in multiple ways. Aj.form() is a convenient api to help us declare 2-way binding for html form elements, details can be found at [[2 Way Binding]]. Aslo a plain string causes the target value to be bound to the inner text of target element by treating the string as a css selector, of course, in 1-way, from model to DOM.
 
 ## attribute operation
 
@@ -178,6 +178,47 @@ $scope.snippet("body")
       });
 ```
 
-The "_duplicator" suggests which DOM node we should map our array's items to, which cause the target DOM node to be duplicated times as the array's length.
+The "\_duplicator" suggests which DOM node we should map our array's items to, which cause the target DOM node to be duplicated times as the array's length.
 
-The "_item" demonstrates the meta of how the array's single item should be bound as a common binding meta.
+The "\_item" demonstrates the meta of how the array's single item should be bound as a common binding meta.
+
+## value transforming
+
+By default, what is passed to "\_render" function is the original value of binding target, since in most cases we will use the default rendering implementation, we would want to have a chance to transform the rendering value, which can be performed by "\_tranform" extension.
+
+Futher more, we can do type conversion before call the passed change handler which is usually the default variable assignment implementation do framework when we use "_register_dom_change" to monitor DOM change, but since in most cases we will use the default "_register_dom_change" impelmentation of framework(see [[2 Way Binding]]),  "\_transform" can also be used to convert the value before being assigned to binding target model.
+
+```javascript
+$scope.snippet("body")
+      .bind($scope.data, {
+        value: {
+          _selector: "[name=input1]",
+          _render: function(target, newValue, oldValue){...},
+          _register_dom_change : function(target, changeHandler, bindContext){...}
+          _transform: {
+            getValue: function(v){
+              return (v).toString(10);
+            },
+            setValue: function(v){
+              return parseInt(v, 10);
+            }
+          }
+        },
+      });
+```
+
+Notice that the "getValue" means how we should get value from the javascript model and "setValue" means how we should assign the value to the javascript model, it is all about the model/variable, not the DOM.
+
+For 1-way binding cases, we do not need "setValue", so the "_transform" can be simplified to a function which will be treated as "getValue" by default.
+
+```javascript
+$scope.snippet("body")
+      .bind($scope.data, {
+        value: {
+          _selector: "[name=input1]",
+          _transform: function(v){
+            return v + 1;
+          }
+        },
+      });
+```
