@@ -248,7 +248,7 @@ $scope.snippet("body").bind($scope.data, {
 }).bind($scope.data2,{
   babe: Aj.form()
 });
-```javascript
+```
 
 The "\_watch" suggests that "date-str" is a virtual property under $scope.data.
 
