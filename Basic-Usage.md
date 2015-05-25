@@ -6,6 +6,7 @@
 - [simplified attribute operation meta](#simplified-attribute-operation-meta)
 - [value transforming](#value-transforming)
 - [watch](#watch)
+- [debug](#debug)
 
 ## bootstrap
 
@@ -259,3 +260,52 @@ The "\_cal" defines a calculation function for how to calculate the rendering va
 Further, the commented "\_store" suggests that the calculated value will be stored back as a real property of current model rather than a virtual property therefore we can access the value by $scope.data["date-str"] later. By default, "\_store" is as false, the value will not be stored.
 
 *For normal variable observing without rendering/binding, [[observe]] would be a better choice*
+
+## debug
+
+The meta is called back by framework so that it is difficult to find out what is wrong when it does not works as expected. There are two options to help developers to combat with bugs.
+
+
+- \_omit\_target\_not\_found
+    
+    By default, if there is not target elements found by the given "\_selector", Asta4js will output an error message to the console, this error message can be disabled by set "\_omit\_target\_not\_found" to true.   
+    
+    ```javascript
+    $scope.snippet("body")
+          .bind($scope.data, {
+            age:{
+              _selector: "#age",
+              _omit_target_not_found: true
+            }
+          });
+    ```
+
+    If absent or set to false, the output should be something like following:
+    
+    ```
+    could not find target of selector: #age Object {_selector: "#age", _meta_type: "_value", _target_path: "value", _meta_id: "aj-1-1432534770405", _meta_trace_id: "aj-18-1432534770405"…}
+    ```
+
+- \_debug
+
+    Another helpful option is "\_debug" which requires to be configured a debug id string used to idendify the output information. If "\_debug" is specified, the related information 
+
+    ```javascript
+    $scope.snippet("body")
+          .bind($scope.data, {
+            age:{
+              _selector: "#age",
+              _debug: "debug age binding"
+            }
+          });
+    ```
+
+    The output would be something like following:
+
+    ```
+    debug info: age binding
+    current meta: Object {_selector: "#age", _debug: "age binding", _meta_type: "_value", _target_path: "value", _meta_id: "aj-1-1432534770405"…} 
+    (on change)calling args: [undefined, undefined, BindContext]
+    ```
+
+    
