@@ -259,7 +259,7 @@ The "\_cal" defines a calculation function for how to calculate the rendering va
 
 Further, the commented "\_store" suggests that the calculated value will be stored back as a real property of current model rather than a virtual property therefore we can access the value by $scope.data["date-str"] later. By default, "\_store" is as false, the value will not be stored.
 
-*For normal variable observing without rendering/binding, [[observe]] would be a better choice*
+*For normal variable observing without rendering/binding, [[Observe]] would be a better choice*
 
 ## debug
 
