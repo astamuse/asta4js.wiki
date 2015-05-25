@@ -198,10 +198,10 @@ $scope.snippet("body")
           _render: function(target, newValue, oldValue){...},
           _register_dom_change : function(target, changeHandler, bindContext){...}
           _transform: {
-            getValue: function(v){
+            _get_value: function(v){
               return (v).toString(10);
             },
-            setValue: function(v){
+            _set_value: function(v){
               return parseInt(v, 10);
             }
           }
@@ -209,9 +209,9 @@ $scope.snippet("body")
       });
 ```
 
-Notice that the "getValue" means how we should get value from the javascript model and "setValue" means how we should assign the value to the javascript model, it is all about the model/variable, not the DOM.
+Notice that the "\_get\_value" means how we should get value from the javascript model and "\_set\_value" means how we should assign the value to the javascript model, it is all about the model/variable, not the DOM.
 
-For 1-way binding cases, we do not need "setValue", so the "_transform" can be simplified to a function which will be treated as "getValue" by default.
+For 1-way binding cases, we do not need "\_set\_value", so the "\_transform" can be simplified to a function which will be treated as "\_get\_value" by default.
 
 ```javascript
 $scope.snippet("body")
