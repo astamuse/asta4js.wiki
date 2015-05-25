@@ -2,8 +2,8 @@
 
 [[Basic Usage]]
 
-[[DOM event binding]]
-
 [[2 Way Binding]]
+
+[[Interaction And Logics]]
 
 [[Observe]]
