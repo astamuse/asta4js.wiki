@@ -61,86 +61,86 @@ Basically, all the javascript model/variable can be observed, array can be obser
 
 ## array observing
 
-    Things become a little bit complicated for observing an array. Basically, we will want to observe 3 types of change event on an array reference: array reference change, array splice, array item change.
+Things become a little bit complicated for observing an array. Basically, we will want to observe 3 types of change event on an array reference: array reference change, array splice, array item change.
 
-    To achieve the various observing tasks on array, the following meta format can be used:
+To achieve the various observing tasks on array, the following meta format can be used:
     
-    ```javascript
-    $scope.observe($scope.data, {
-      list:
-      {
-        _splice: {
-          _on_change: function(splices){
-            splice.index; // index position that the change occurred.
-            splice.removed; // an array of values representing the sequence of elements which were removed
-            splice.addedCount; // the number of elements which were inserted.
-          }
-        },
-        _value : {
-          _on_change: function(newValue, oldValue, bindContext){
-            var index = bindContext._getArrayIndex(); // the index of current item's last dimension
-            var indexes = bindContext._getArrayIndexes(); // the all indexes of the current item's all dimensions
-          }
-        },
-        _item  : {
-          _value: {
-            _on_change: function(newValue, oldValue, bindContext){
-              // common value observing
-            }
-          }
+```javascript
+$scope.observe($scope.data, {
+  list:
+  {
+    _splice: {
+      _on_change: function(splices){
+        splice.index; // index position that the change occurred.
+        splice.removed; // an array of values representing the sequence of elements which were removed
+        splice.addedCount; // the number of elements which were inserted.
+      }
+    },
+    _value : {
+      _on_change: function(newValue, oldValue, bindContext){
+        var index = bindContext._getArrayIndex(); // the index of current item's last dimension
+        var indexes = bindContext._getArrayIndexes(); // the all indexes of the current item's all dimensions
+      }
+    },
+    _item  : {
+      _value: {
+        _on_change: function(newValue, oldValue, bindContext){
+          // common value observing
         }
       }
-    });
-    ```
+    }
+  }
+});
+```
 
-    The above example the raw format of array observing, which is obviously difficult to use for common array observing tasks(usually we will want to map the observing target array to a new array), thus we can use the following format to make things easier:
+The above example the raw format of array observing, which is obviously difficult to use for common array observing tasks(usually we will want to map the observing target array to a new array), thus we can use the following format to make things easier:
 
-    ```javascript
-    $scope.observe($scope.data, {
-      list: {
-        _array_map: function(newValue, oldValue){
-          var list = $scope.observeData.list;
-          var hopeLength = Array.isArray(newValue) ? newValue.length : 0;
-          Aj.util.arrayLengthAdjust(list, hopeLength, function(){//initialize new item
-            return "";
-          }, function(item, index){//discard mapped items
-            //if necessary, this is a chance to clear the resource of mapped item before they are removed
-            //item.discard()
-          });
-          return list;
-        },
-        _array_discard: function(){
-          delete $scope.observeData.list;
-        },
-        _item: {
-          _value: function(newValue, oldValue, bindContext){
-            // via index
-            var targetIndex = bindContext._getArrayIndex();
-            $scope.observeData.list[targetIndex] = $scope.data.list[targetIndex] + "-observed-changed";
-          }
-        }
+```javascript
+$scope.observe($scope.data, {
+  list: {
+    _array_map: function(newValue, oldValue){
+      var list = $scope.observeData.list;
+      var hopeLength = Array.isArray(newValue) ? newValue.length : 0;
+      Aj.util.arrayLengthAdjust(list, hopeLength, function(){//initialize new item
+        return "";
+      }, function(item, index){//discard mapped items
+        //if necessary, this is a chance to clear the resource of mapped item before they are removed
+        //item.discard()
+      });
+      return list;
+    },
+    _array_discard: function(){
+      delete $scope.observeData.list;
+    },
+    _item: {
+      _value: function(newValue, oldValue, bindContext){
+        // via index
+        var targetIndex = bindContext._getArrayIndex();
+        $scope.observeData.list[targetIndex] = $scope.data.list[targetIndex] + "-observed-changed";
       }
-    });
-    ```
+    }
+  }
+});
+```
 
-    The "\_array\_map" will be called on array reference change and splice both, so the developer have the chance to return a mapped array for the given changed target array. "Aj.util.arrayLengthAdjust" is a help functioni to helper developers adjust the length of mapped array simply, of course, you can do your own mapping logic without this function.
+The "\_array\_map" will be called on array reference change and splice both, so the developer have the chance to return a mapped array for the given changed target array. "Aj.util.arrayLengthAdjust" is a help functioni to helper developers adjust the length of mapped array simply, of course, you can do your own mapping logic without this function.
 
-    "\_array\_discard" will be called when current bind context is dicarded, bascially just release the mapped array's memory is enough.
+"\_array\_discard" will be called when current bind context is dicarded, bascially just release the mapped array's memory is enough.
 
-    "\_item" is the as the same as what has been mentioned in rendering/binding, to handle the item change. the "\_value" means we want to handle the change of item itself rather it's proerties.
+"\_item" is the as the same as what has been mentioned in rendering/binding, to handle the item change. the "\_value" means we want to handle the change of item itself rather it's proerties.
 
-    If we do not assign the value to the item itself but assign to the item's properies, "\_mappedItem" of bind context can be used to make things simpler:
+If we do not assign the value to the item itself but assign to the item's properies, "\_mappedItem" of bind context can be used to make things simpler:
 
-    ```javascript
-    $scope.observe($scope.data, {
-      list: {
-        ...
-        _item: {
-          _value: function(newValue, oldValue, bindContext){
-            //the magic age should be 10 years younger than the real age
-            bindContext._mappedItem.magicAge = newValue - 10;
-          }
-        }
+```javascript
+$scope.observe($scope.data, {
+  list: {
+    ...
+    _item: {
+      _value: function(newValue, oldValue, bindContext){
+        //the magic age should be 10 years younger than the real age
+        bindContext._mappedItem.magicAge = newValue - 10;
       }
-    });
-    ```
+    }
+  }
+});
+```
