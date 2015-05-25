@@ -93,6 +93,8 @@ $scope.observe($scope.data, {
 });
 ```
 
+*(See the real usage age of array observing at [todoApp](https://github.com/astamuse/asta4js/blob/master/examples/todoApp/todoApp.js))*
+
 The above example the raw format of array observing, which is obviously difficult to use for common array observing tasks(usually we will want to map the observing target array to a new array), thus we can use the following format to make things easier:
 
 ```javascript

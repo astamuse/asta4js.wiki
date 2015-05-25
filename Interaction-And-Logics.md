@@ -13,7 +13,7 @@ $("#toggle-all").click(function(){
 });
 ```
 
-"Aj.sync()" is a helper function to notify Asta4js to perform force synchronization from DOM to model, which is necessary after all the operations which changed the status/value of current page except the following sync-awared situations built-in by framework.
+"Aj.sync()" is a helper function to notify Asta4js to perform force synchronization from model to DOM, which is necessary after all the operations which changed the status/value of current page except the following sync-awared situations built-in by framework.
 
 ## built-in event binding via JQuery
 
@@ -42,6 +42,8 @@ $scope.snippet("#todoapp")
     ...
   });
 ```
+
+See the real sample of [TodoApp](https://github.com/astamuse/asta4js/blob/master/examples/todoApp/todoApp.js)
 
 ## delay actions
 
