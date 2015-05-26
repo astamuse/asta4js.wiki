@@ -76,7 +76,7 @@ $scope.snippet("body")
       });
 ```
 
-As the comments in the above, basically, we use "_selector" to declare the target DOM element and "_render" to implement the real rendering logic, if we want 2-way binding, "_register_dom_change" can be utilized to monitor the DOM value change, the returned function of "_register_dom_change" will be used to forcely assign current DOM's value to the corresponding model by framework.
+As the comments in the above, basically, we use "_selector" to declare the target DOM element and "_render" to implement the real rendering logic, if we want 2-way binding, "_register_dom_change" can be utilized to monitor the DOM value change, the returned function of "_register_dom_change" will be used to forcely assign current DOM's value to the corresponding model by framework(currently, the returned function will never be invoked, but it will be invoked in furture).
 
 Notice that only the direct child properties of current scope can be bound directly. For the recursive properties under the binding target, recursive javascript object can be performed.
 
