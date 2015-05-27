@@ -100,7 +100,7 @@ The above example the raw format of array observing, which is obviously difficul
 ```javascript
 $scope.observe($scope.data, {
   list: {
-    _array_map: function(newValue, oldValue){
+    _array_map: function(newValue, oldValue, bindContext){
       var list = $scope.observeData.list;
       var hopeLength = Array.isArray(newValue) ? newValue.length : 0;
       Aj.util.arrayLengthAdjust(list, hopeLength, function(){//initialize new item
@@ -111,7 +111,7 @@ $scope.observe($scope.data, {
       });
       return list;
     },
-    _array_discard: function(){
+    _array_discard: function(bindContext){
       delete $scope.observeData.list;
     },
     _item: {
