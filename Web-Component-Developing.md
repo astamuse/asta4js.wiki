@@ -25,8 +25,6 @@ Mozilla aslo has their own web component collection which is called brick: [mozi
 
 All of these components can be used as standard web component spec compatible components, thus Asta4js can interact with them by the standard way.
 
-There are two examples show how we can work with polymer's components and brick's components:
-
 We use the polymer's paper-slider to show the brief of how to make use of web component by Asta4js.
 
 Assume we have a html snippet as following:
@@ -36,9 +34,9 @@ Assume we have a html snippet as following:
 <div><paper-slider id="pSlider" style="width:50%"></paper-slider></div>
 ```
 
-Our purpose is to synchronize the value between the traditional input element and the modern custom component "paper-slider". Since the Asta4js has no idea about how to cope with the custom "paper-slider", we need to write our own binding meta rather than use the default built-in Aj.form() convenience.
+Our purpose is to synchronize the value between the traditional input element and the modern custom component "paper-slider". Since the Asta4js has no idea about how to cope with the custom "paper-slider" component, we need to write our own binding meta rather than use the default built-in Aj.form() convenience.
 
-According to the document of "paper-slider", we wrap our own binding meta as following:
+According to the [document of "paper-slider"](https://elements.polymer-project.org/elements/paper-slider), we wrap our own binding meta as following:
 
 ```javascript
 
@@ -78,11 +76,116 @@ $scope.snippet("#slider-snippet").bind($scope.data,{
 });
 ```
 
-That's all. The completely runnable example can be viewed at [example of using polymer's paper-slider](http://astamuse.github.io/asta4js/examples/webComponent/polymer/slider.html).
+That's all, everything has been done.
 
-There is another [example of using brick calendar](http://astamuse.github.io/asta4js/examples/webComponent/brick/calendar.html).
+The completely runnable example can be viewed at [example of using polymer's paper-slider](http://astamuse.github.io/asta4js/examples/webComponent/polymer/slider.html).
+
+There is another [example of using mozilla brick calendar](http://astamuse.github.io/asta4js/examples/webComponent/brick/calendar.html).
 
 ## implement a custom component
 
-coming soon...
+The details of how to implement a custom web component can be found at [http://webcomponents.org/resources/](http://webcomponents.org/resources/).
+
+We will show the brief of how to use Asta4js to cope with the data binding inside the custom component.
+
+Assume we have a custom element called "book-card", then we declare it in our html as following:
+
+```html
+<book-card id="edit-card"></book-card>
+```
+
+Of course, as introduced above, we use Asta4js to bind our model to the cutom element:
+
+```javascript
+$scope.snippet(".x-book-info-snippet").bind($scope.data,{
+  currentBook: {
+      _selector: "#edit-card",
+      _render: function(target, newValue){
+        target.prop("book", newValue);
+      }
+    }
+});
+```
+
+Then turn to the component side, the following shows the template of our custom "book-card" element:
+
+```html
+<ul>
+    <li><label>title:</label><input name="title">
+    <li><label>year:</label><input name="year">
+</ul>
+```
+
+Then, let's implement the necessary skeleton of a web component, which is unrelated to Asta4js:
+
+```javascript
+(function(){
+  var currentScript = document._currentScript || document.currentScript;
+  var currentDocument = currentScript.ownerDocument;
+  
+  var BookCard = Object.create(HTMLElement.prototype, {
+    createdCallback: {
+      value: function(){
+        var t = currentDocument.querySelector("#bookCardTemplate");
+        var clone = currentDocument.importNode(t.content, true);
+        var sRoot = this.createShadowRoot();
+        sRoot.appendChild(clone);
+        this.data = {};
+        this.shadowRoot = sRoot;
+      }
+    },
+    attachedCallback : {
+      value : function(){
+        ...
+      }
+    }//attachedCallback
+  });
+  
+  Object.defineProperties(BookCard, {
+    'book': {
+      set: function(v){
+        if(v && typeof v === "string"){
+          this.data.book = JSON.parse(v);
+        }else{
+          this.data.book = v;
+        }
+      },
+      get: function(v){
+        return this.data.book;
+      }
+    }
+  });
+  
+  document.registerElement('book-card', {prototype: BookCard});
+})();
+```
+
+The "attachedCallback" left empty in above source snippet, then we will add the binding logic to the attachedCallback:
+
+```javascript
+    attachedCallback : {
+      value : function(){
+        this.data.book = this.getAttribute("book");
+        var self = this;
+        
+        Aj.init(function($scope){
+          $scope.data = self.data;
+          $scope.snippet($(self.shadowRoot).find("#card")).bind($scope.data, {
+            book: {
+              title: Aj.form({},null, ["keyup"]),
+              year: Aj.form({},null, ["keyup"]),
+            }
+          });
+        });
+      }
+    }//attachedCallback
+```
+
+That's all. Notice that we do not fire any event in our "book-card" component but we bind the passed instance directly to our input elements, which cause any input inside the component will be synchronized to outside immediately.
+
+A complete runnable example can be viewed at [custom component](http://astamuse.github.io/asta4js/examples/webComponent/custom/bookInfo.html) which also contains how to synchronize data by event notify from the custom component.
+
+
+
+
 
