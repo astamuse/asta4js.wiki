@@ -13,9 +13,8 @@ Facebook's react.js and the Google's polymer bring us the trend of component bas
 
 When we introduce the web component into our development, there are two basic tasks:
 
-- work with an existing component
-- implement a custom component
-
+- [work with an existing component](#work-with-an-existing-component)
+- [implement a custom component](#implement-a-custom-component)
 
 ## work with an existing component
 
@@ -183,7 +182,7 @@ The "attachedCallback" left empty in above source snippet, then we will add the 
 
 That's all. Notice that we do not fire any event in our "book-card" component but we bind the passed instance directly to our input elements, which cause any input inside the component will be synchronized to outside immediately.
 
-A complete runnable example can be viewed at [custom component](http://astamuse.github.io/asta4js/examples/webComponent/custom/bookInfo.html) which also contains how to synchronize data by event notify from the custom component.
+A complete runnable example can be viewed at [example of custom component](http://astamuse.github.io/asta4js/examples/webComponent/custom/bookInfo.html) which also contains how to synchronize data by event notify from the custom component.
 
 
 
