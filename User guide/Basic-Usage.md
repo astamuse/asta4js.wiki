@@ -1,11 +1,10 @@
 - [bootstrap](#bootstrap)
 - [snippet binding](#snippet-binding)
 - [binding meta](#binding-meta)
-- [simplified meta](#simplified-meta)
 - [attribute operation](#attribute-operation)
-- [simplified attribute operation meta](#simplified-attribute-operation-meta)
 - [value transforming](#value-transforming)
 - [virtual property and watch](#virtual-property-and-watch)
+- [meta merge](#meta-merge)
 - [debug](#debug)
 
 ## bootstrap
@@ -48,7 +47,7 @@ As shown at above example, we need to declare a snippet which can be used to bin
 
 As shown at above example, we call the bind method of snippet to declare the relation between javascript model and DOM element, the first argument of bind is the observe target variable reference, and the second argument is called as binding meta which exactly tells the framework how to do binding.
 
-To show the complete image of binding meta, the following example is a bit of complicated, but you can find the simplified version in the next section.
+To show the complete image of binding meta, the following example is a bit of complicated, but you can find the simplified version later after this example.
 
 To bind the $scope.data.value to the DOM element "input[name=input1]"
 
@@ -96,23 +95,21 @@ $scope.snippet("body")
 
 In above example, the "_render" and "_register_dom_change" are absent. Absent "_render" cause the default implementation of "target.text(newValue)" to be invoked when bound target value is changed. If "_register_dom_change" is absent, observing value change of DOM element will not be performed. 
 
+- simplified meta
 
-
-## simplified meta
-
-The raw format of binding meta allows developers to customize arbitrary rendering/binding logic, but it is exactly not convenient, thus the simplified declaration can be used for most common cases.
-
-```javascript
-$scope.snippet("body")
-      .bind($scope.data, {
-        value: [
-          Aj.form({name: "input1"}),
-          "#data-preview"
-        ]
-      });
-```
-
-Rather than a plain object, an array can be used to bind certain data in multiple ways. Aj.form() is a convenient api to help us declare 2-way binding for html form elements, details can be found at [[2 Way Binding]]. Aslo a plain string causes the target value to be bound to the inner text of target element by treating the string as a css selector, of course, in 1-way, from model to DOM.
+    The raw format of binding meta allows developers to customize arbitrary rendering/binding logic, but it is exactly not convenient, thus the simplified declaration can be used for most common cases.
+    
+    ```javascript
+    $scope.snippet("body")
+          .bind($scope.data, {
+            value: [
+              Aj.form({name: "input1"}),
+              "#data-preview"
+            ]
+          });
+    ```
+    
+    Rather than a plain object, an array can be used to bind certain data in multiple ways. Aj.form() is a convenient api to help us declare 2-way binding for html form elements, details can be found at [[2 Way Binding]]. Aslo a plain string causes the target value to be bound to the inner text of target element by treating the string as a css selector, of course, in 1-way, from model to DOM.
 
 ## attribute operation
 
@@ -152,20 +149,20 @@ Obviousely, the attribution operation binding can only be 1-way, from model to D
 
 *See [the difference between $.attr() and $.prop()](http://api.jquery.com/prop/)*
 
-## simplified attribute operation meta
+- simplified attribute operation meta
 
-As convenience, the _attr_op can be combined to _selector by "@>" separator.
-
-```javascript
-$scope.snippet("body")
-      .bind($scope.data, {
-        border: "#target-table@>[border=]",
-        width: "#target-table@>[style:width=]",
-        color: "#target-table@>[class:(blue|red)?]",
-        height: "#target-table@>[class:current?]",
-        checked: "#check-box@>[checked?]",
-      });
-```
+    As convenience, the _attr_op can be combined to _selector by "@>" separator.
+    
+    ```javascript
+    $scope.snippet("body")
+          .bind($scope.data, {
+            border: "#target-table@>[border=]",
+            width: "#target-table@>[style:width=]",
+            color: "#target-table@>[class:(blue|red)?]",
+            height: "#target-table@>[class:current?]",
+            checked: "#check-box@>[checked?]",
+          });
+    ```
 
 ## array binding
 
@@ -291,6 +288,51 @@ $scope.snippet("body")
     The "\_cal" defines a calculation function for how to calculate the rendering value of decalred virtual property.
     
     *For normal variable observing without rendering/binding, [[Observe]] would be a better choice*
+
+## meta merge
+
+The declared binding meta can merge an extra object into itself by "_merge" declaration.
+
+```javascript
+var someMeta = {
+  content: "#content",
+  list: {
+    _item: {
+       name: "#name"
+    }
+  }
+}
+$scope.snippet("body")
+      .bind($scope.data, {
+        _merge: someMeta,
+        content: "#content-show",
+        list: {
+          _duplicator: "li",
+          _item: {
+            name: Aj.form(),
+            age: Aj.form()
+          }
+        }
+      });
+```
+
+The above sample shows how to merge a existing meta to the current binding meta and the following source is exactly equal to the above example: 
+
+```javascript
+$scope.snippet("body")
+      .bind($scope.data, {
+        content: ["#content-show", "#content"]
+        list: {
+          _duplicator: "li",
+          _item: {
+            name: [Aj.form(), "#name"]
+            age: Aj.form()
+          }
+        }
+      });
+```
+
+Utilizing meta merge can help developers to separate the binding meta logically better. 
 
 ## debug
 
