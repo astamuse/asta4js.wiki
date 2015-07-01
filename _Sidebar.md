@@ -1,11 +1,13 @@
-[[Startup]]
+[[User Guide]]
 
-[[Basic Usage]]
+- [[Startup]]
 
-[[2 Way Binding]]
+- [[Basic Usage]]
 
-[[Interaction And Logics]]
+- [[2 Way Binding]]
 
-[[Observe]]
+- [[Interaction And Logics]]
 
-[[Web Component Developing]]
+- [[Observe]]
+
+- [[Web Component Developing]]
