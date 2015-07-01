@@ -1,3 +1,5 @@
+[[Home]]
+
 [[User Guide]]
 
 - [[Startup]]

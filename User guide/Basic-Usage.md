@@ -5,7 +5,7 @@
 - [attribute operation](#attribute-operation)
 - [simplified attribute operation meta](#simplified-attribute-operation-meta)
 - [value transforming](#value-transforming)
-- [watch](#watch)
+- [virtual property and watch](#virtual-property-and-watch)
 - [debug](#debug)
 
 ## bootstrap
@@ -227,39 +227,70 @@ $scope.snippet("body")
       });
 ```
 
-## watch
+## virtual property and watch
 
-In some situation, we would want to monitor multiple viarables to calculate a rendering value, which can be performed by "_watch" extension.
+- virtual property
 
-```javascript
-$scope.snippet("body").bind($scope.data, {
-  year : Aj.form(),
-  month :Aj.form(),
-  day : Aj.form(),
-  "date-str": {
-    _selector: ".x-date-str",
-    _watch: {
-      _fields: ["year", "month", "day", "@:data2.babe"],
-      _cal: function(y, m, d, b){
-        return y + "-" + m + "-" + d + ":" + b;
+    virtual property is a property that is not existing at the original binding model but can be bound as an exsiting property.
+
+    ```javascript
+    $scope.snippet("body").bind($scope.data, {
+      content : Aj.form(),
+      "@errMsg": [
+        {
+          _virtual: true,
+          _selector: "#errMsg"
+        },
+        {
+          _virtual: true,
+          _value_ref: "#sendBtn"
+        }
+      ]
+    }).bind("#sendBtn", "click", function(){
+      var errMsgRef = Aj.getValueRef(this);
+      var errMsg = validate($scope.data);
+      errMsgRef.setValue(errMsg);
+      if(!errMsg){
+        sendToServer($scope.data);
       }
-      //_store: true
-    }
-  }
-}).bind($scope.data2,{
-  babe: Aj.form()
-});
-```
+    });
+    ```
 
-The "\_watch" suggests that "date-str" is a virtual property under $scope.data.
+    A virtual property can be accessed by valur reference which can be rendered to an existing DOM and can be retrieved later by Aj.getValueRef(). Notice that even we set value to the "@errMsg" property, the assigned value will not be stored to the target model.
 
-The "\_fields" tells which fields we want to watch. Item of simple string means the watch target path is from the same level or deeper level of the current place where the virtual property is declared. A string starting with "@:" means that the watch target path should be started from the scope root which is the $scope in the example.
+    *The "@" mark in the name of virtual property is not necessary, but we can use some special charactors such as "@" mark to emphasize it is a not existing virtual property.*
+  
 
-The "\_cal" defines a calculation function for how to calculate the rendering value of decalred virtual property.
+- watch
 
-Further, the commented "\_store" suggests that the calculated value will be stored back as a real property of current model rather than a virtual property therefore we can access the value by $scope.data["date-str"] later. By default, "\_store" is as false, the value will not be stored.
-
-*For normal variable observing without rendering/binding, [[Observe]] would be a better choice*
+    In some situation, we would want to monitor multiple viarables to calculate a rendering value, which can be performed by "_watch" extension which makes use of virtual property mechanism.
+    
+    ```javascript
+    $scope.snippet("body").bind($scope.data, {
+      year : Aj.form(),
+      month :Aj.form(),
+      day : Aj.form(),
+      "date-str": {
+        _selector: ".x-date-str",
+        _watch: {
+          _fields: ["year", "month", "day", "@:data2.babe"],
+          _cal: function(y, m, d, b){
+            return y + "-" + m + "-" + d + ":" + b;
+          }
+        }
+      }
+    }).bind($scope.data2,{
+      babe: Aj.form()
+    });
+    ```
+    
+    The "\_watch" suggests that "date-str" is a virtual property under $scope.data.
+    
+    The "\_fields" tells which fields we want to watch. Item of simple string means the watch target path is from the same level or deeper level of the current place where the virtual property is declared. A string starting with "@:" means that the watch target path should be started from the scope root which is the $scope in the example.
+    
+    The "\_cal" defines a calculation function for how to calculate the rendering value of decalred virtual property.
+    
+    *For normal variable observing without rendering/binding, [[Observe]] would be a better choice*
 
 ## debug
 
