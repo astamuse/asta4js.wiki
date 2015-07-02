@@ -8,7 +8,7 @@
 
 - [[2 Way Binding]]
 
-- [[Interaction And Logics]]
+- [[Modularization And Logics]]
 
 - [[Observe]]
 
