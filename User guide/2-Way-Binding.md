@@ -274,8 +274,8 @@ Further, the Aj.form() returns a meta with "_form" definition which allows futhe
               sex : Aj.form()
                       .withOption($scope.dataOption, "genders", ".x-sex-group")
                       .transform({
-                        getValue: function(v){...},
-                        setValue: function(v){...},
+                        _get_value: function(v){...},
+                        _set_value: function(v){...},
                       })
           });
     ```
