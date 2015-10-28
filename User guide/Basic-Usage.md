@@ -141,13 +141,15 @@ Obviousely, the attribution operation binding can only be 1-way, from model to D
 
 4. css class on/off
 
-    [class:current?] : add/remove the given class from current DOM by treating the value of current model as boolean.
+    - [class:current?] : add/remove the given class from current DOM by treating the value of current model as boolean.
+    - [class:not(current)?] : treat the bound model as opponent boolean value.   
 
 5. property assign(by $.prop())
 
-    [checked?] : set the given property of current DOM by treating the value of current model as boolean.
+    - [checked?] : set the given property of current DOM by treating the value of current model as boolean.
+    - [:not(checked)?]: treat the bound model as opponent boolean value.
 
-*See [the difference between $.attr() and $.prop()](http://api.jquery.com/prop/)*
+    *See [the difference between $.attr() and $.prop()](http://api.jquery.com/prop/)*
 
 - simplified attribute operation meta
 
@@ -161,6 +163,10 @@ Obviousely, the attribution operation binding can only be 1-way, from model to D
             color: "#target-table@>[class:(blue|red)?]",
             height: "#target-table@>[class:current?]",
             checked: "#check-box@>[checked?]",
+            enabled:  [
+              "#check-box@>[:not(disabled)?]",
+              "#check-box@>[class:not(hidden)?]"
+            ]
           });
     ```
 
